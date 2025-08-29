@@ -1,21 +1,45 @@
 package main
 
 import (
-  "fmt"
+	"api_go_ecommerce/internal/config"
+	"api_go_ecommerce/internal/handler"
+	"api_go_ecommerce/internal/service"
+	"api_go_ecommerce/internal/storage"
+	"fmt"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+	"log"
 )
 
-//TIP <p>To run your code, right-click the code and select <b>Run</b>.</p> <p>Alternatively, click
-// the <icon src="AllIcons.Actions.Execute"/> icon in the gutter and select the <b>Run</b> menu item from here.</p>
-
 func main() {
-  //TIP <p>Press <shortcut actionId="ShowIntentionActions"/> when your caret is at the underlined text
-  // to see how GoLand suggests fixing the warning.</p><p>Alternatively, if available, click the lightbulb to view possible fixes.</p>
-  s := "gopher"
-  fmt.Printf("Hello and welcome, %s!\n", s)
+	// --- Cargar Configuración ---
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("Error al cargar la configuración: %v", err)
+	}
 
-  for i := 1; i <= 5; i++ {
-	//TIP <p>To start your debugging session, right-click your code in the editor and select the Debug option.</p> <p>We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-	// for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.</p>
-	fmt.Println("i =", 100/i)
-  }
+	// --- Dependencias ---
+	// Usamos el almacenamiento en memoria por ahora
+	memStorage := storage.NewMemoryStorage()
+	userService := service.NewUserService(memStorage.User)
+	userHandler := handler.NewUserHandler(userService)
+
+	// --- Instancia de Echo ---
+	e := echo.New()
+
+	// --- Middleware ---
+	e.Use(middleware.Logger())
+	e.Use(middleware.Recover())
+
+	// --- Rutas ---
+	apiV1 := e.Group("/api/v1")
+	{
+		apiV1.POST("/users/register", userHandler.Register)
+	}
+
+
+	// --- Iniciar Servidor ---
+	address := fmt.Sprintf(":%s", cfg.Server.Port)
+	e.Logger.Infof("Iniciando servidor en %s", address)
+	e.Logger.Fatal(e.Start(address))
 }
