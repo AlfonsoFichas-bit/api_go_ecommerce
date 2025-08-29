@@ -1,2 +1,17 @@
+
 .idea/
 .vscode/
+
+# Binaries for Windows, Linux and Mac
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+api_go_ecommerce
+
+# Log files
+*.log
+
+# Environment variables
+.env
