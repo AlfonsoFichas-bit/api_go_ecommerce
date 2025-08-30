@@ -1,6 +1,9 @@
 package storage
 
-import "api_go_ecommerce/internal/domain"
+import (
+	"api_go_ecommerce/internal/domain"
+	"database/sql"
+)
 
 // UserStorage define los métodos para interactuar con el almacenamiento de usuarios.
 type UserStorage interface {
@@ -13,9 +16,15 @@ type Storage struct {
 }
 
 // NewMemoryStorage inicializa y devuelve un nuevo almacenamiento en memoria.
-// (La implementación estará en memory.go, pero la declaramos aquí para visibilidad)
 func NewMemoryStorage() *Storage {
 	return &Storage{
 		User: newInMemoryUserStorage(),
+	}
+}
+
+// NewPostgresStorage inicializa y devuelve un nuevo almacenamiento de PostgreSQL.
+func NewPostgresStorage(db *sql.DB) *Storage {
+	return &Storage{
+		User: NewPostgresUserStorage(db),
 	}
 }

@@ -8,15 +8,15 @@ import (
 
 // inMemoryUserStorage es una implementación en memoria de UserStorage.
 type inMemoryUserStorage struct {
-	users   map[string]*domain.User
-	mutex   sync.RWMutex
+	users     map[string]*domain.User
+	mutex     sync.RWMutex
 	currentID int
 }
 
 // newInMemoryUserStorage crea una nueva instancia del almacenamiento de usuarios en memoria.
 func newInMemoryUserStorage() *inMemoryUserStorage {
 	return &inMemoryUserStorage{
-		users:   make(map[string]*domain.User),
+		users:     make(map[string]*domain.User),
 		currentID: 0,
 	}
 }
